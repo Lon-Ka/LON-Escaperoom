@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ICT Escape Room">
+<title>ICT Escape Room — Lonka</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --blue:   #185FA5;
+    --blue-d: #0C447C;
+    --blue-l: #E6F1FB;
+    --blue-t: #B5D4F4;
+    --green:  #3B6D11;
+    --green-l:#EAF3DE;
+    --green-t:#C0DD97;
+    --red:    #A32D2D;
+    --red-l:  #FCEBEB;
+    --amber:  #BA7517;
+    --warn-l: #FAEEDA;
+    --warn-t: #FAC775;
+    --bg:     #ffffff;
+    --bg2:    #f5f5f3;
+    --bg3:    #eeede9;
+    --text:   #1a1a1a;
+    --text2:  #6b6b68;
+    --border: rgba(0,0,0,.12);
+    --border2:rgba(0,0,0,.22);
+    --r-md:   8px;
+    --r-lg:   12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg3); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; color: var(--text); }
+  #root { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; }
+
+  .screen { display: none; padding: 1rem; padding-bottom: 2rem; }
+  .screen.active { display: block; }
+
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 1rem 1rem .75rem; border-bottom: 0.5px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .topbar h1 { font-size: 17px; font-weight: 600; }
+  .topbar .sub { font-size: 12px; color: var(--text2); }
+
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r-lg); padding: .875rem 1rem; margin-bottom: .75rem; }
+  .card-inner { background: var(--bg2); border-radius: var(--r-md); padding: .75rem; margin: .6rem 0; font-size: 14px; line-height: 1.65; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .bi { background: #dbeafe; color: #1e40af; }
+  .bs { background: #dcfce7; color: #166534; }
+  .bw { background: #fef3c7; color: #92400e; }
+  .bd { background: #fee2e2; color: #991b1b; }
+
+  button { cursor: pointer; font-family: inherit; font-size: 14px; transition: all .12s; }
+  button:active { transform: scale(.97); }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 11px 16px; border-radius: var(--r-md); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); font-weight: 500; margin-bottom: 8px; }
+  .btn:hover { background: var(--bg2); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: var(--blue-d); }
+  .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-sm { padding: 7px 12px; font-size: 13px; width: auto; margin-bottom: 0; }
+  .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: var(--r-md); border: 0.5px solid var(--border); background: var(--bg2); color: var(--text); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0; }
+
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 0.5px solid var(--border2); border-radius: var(--r-md); font-family: inherit; font-size: 14px; background: var(--bg); color: var(--text); margin-bottom: 8px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,95,165,.12); }
+  textarea { min-height: 72px; resize: vertical; }
+  label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 3px; margin-top: 8px; }
+
+  h2 { font-size: 18px; font-weight: 600; margin-bottom: .6rem; }
+  h3 { font-size: 15px; font-weight: 600; margin-bottom: .5rem; }
+  .meta { font-size: 12px; color: var(--text2); }
+
+  .tab-bar { display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 1.25rem; }
+  .tab { padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text2); }
+  .tab.on { color: var(--blue); border-bottom-color: var(--blue); }
+
+  .pgbar { width: 100%; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; margin: 5px 0; }
+  .pgfill { height: 100%; background: var(--blue); border-radius: 3px; transition: width .4s; }
+
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: .6rem 0; }
+  .cb { padding: 10px 8px; border-radius: var(--r-md); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); font-size: 13px; text-align: center; line-height: 1.35; cursor: pointer; width: 100%; transition: all .12s; }
+  .cb:hover { background: var(--bg2); }
+  .cb.sel { border-color: var(--blue); background: var(--blue-l); color: #042C53; font-weight: 600; }
+  .cb.ok  { background: var(--green-l); border-color: var(--green); color: #27500A; font-weight: 600; }
+  .cb.err { background: var(--red-l); border-color: var(--red); color: #501313; }
+  .cb.show { background: var(--green-l); border-color: var(--green); color: #27500A; }
+
+  .fb { padding: .7rem .875rem; border-radius: var(--r-md); margin-top: .6rem; font-size: 13px; line-height: 1.55; }
+  .fbok  { background: var(--green-l); color: #27500A; border: 0.5px solid var(--green); }
+  .fberr { background: var(--red-l); color: #501313; border: 0.5px solid var(--red); }
+
+  .sit { padding: 10px 11px; margin-bottom: 5px; border-radius: var(--r-md); border: 0.5px solid var(--border2); cursor: pointer; font-size: 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; background: var(--bg); line-height: 1.4; transition: background .12s; }
+  .sit[data-s="1"] { background: var(--green-l); border-color: var(--green); }
+  .sit[data-s="2"] { background: var(--red-l); border-color: var(--red); }
+  .slbl { font-size: 11px; font-weight: 600; flex-shrink: 0; padding: 2px 7px; border-radius: 10px; margin-top: 1px; }
+  .sl0 { background: var(--bg3); color: var(--text2); }
+  .sl1 { background: var(--green-t); color: #27500A; }
+  .sl2 { background: #F0997B; color: #4A1B0C; }
+
+  .od { display: flex; align-items: center; gap: 11px; padding: .75rem; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r-md); margin-bottom: 6px; cursor: pointer; transition: background .12s; }
+  .od:hover:not(.done) { background: var(--bg2); }
+  .od.done { opacity: .6; cursor: default; }
+  .odn { width: 30px; height: 30px; border-radius: 50%; background: var(--bg2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .odn.done { background: var(--blue); color: #fff; }
+
+  .trow { display: flex; align-items: center; justify-content: space-between; padding: .6rem 0; border-bottom: 0.5px solid var(--border); }
+  .trow:last-child { border-bottom: none; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--bg3); border: 0.5px solid var(--border2); flex-shrink: 0; }
+  .dot.on { background: var(--blue); border-color: var(--blue); }
+
+  .lslot { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: var(--r-md); border: 2px solid var(--border2); font-size: 18px; font-weight: 600; background: var(--bg2); color: var(--text2); }
+  .lslot.on { background: var(--blue-t); border-color: var(--blue); color: #042C53; }
+
+  .cw-display { font-family: ui-monospace, monospace; font-size: 22px; font-weight: 600; letter-spacing: 7px; color: var(--blue); text-align: center; padding: .875rem; background: var(--bg2); border-radius: var(--r-md); margin: .75rem 0; }
+  .timer { font-family: ui-monospace, monospace; font-size: 26px; font-weight: 600; color: var(--text); }
+  .timer.urg { color: var(--red); }
+
+  .do-box { background: var(--blue-l); border: 0.5px solid var(--blue-t); border-radius: var(--r-md); padding: .75rem; margin: .6rem 0; font-size: 13px; line-height: 1.6; color: #042C53; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .stat { background: var(--bg2); border-radius: var(--r-md); padding: .75rem; text-align: center; }
+  .stat-n { font-size: 22px; font-weight: 600; }
+  .stat-l { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .cw-letter { width: 30px; height: 30px; border-radius: var(--r-md); background: var(--blue-t); border: 0.5px solid var(--blue); display: inline-flex; align-items: center; justify-content: center; font-family: monospace; font-size: 15px; font-weight: 700; color: #042C53; }
+
+  .info-box { background: #dbeafe; border-radius: var(--r-md); padding: .6rem .875rem; font-size: 12px; color: #1e40af; margin: .5rem 0; display: flex; gap: 6px; align-items: center; }
+
+  .modal-wrap { display: none; padding: 1rem; background: rgba(0,0,0,.5); min-height: 100vh; }
+  .modal-wrap.open { display: block; }
+  .modal-box { background: var(--bg); border-radius: var(--r-lg); padding: 1.125rem; width: 100%; }
+
+  .login-hero { text-align: center; padding: 1.5rem 1rem 1rem; }
+  .login-hero .icon { font-size: 48px; color: var(--blue); }
+  .login-hero h1 { font-size: 22px; font-weight: 700; margin: .5rem 0 .25rem; }
+
+  .team-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: var(--r-md); border: 0.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 500; margin-bottom: 7px; text-align: left; transition: background .12s; }
+  .team-btn:hover { background: var(--bg2); }
+  .team-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .finish-hero { text-align: center; padding: 1rem 0; font-size: 42px; }
+  .finish-letters { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: .875rem 0; }
+
+  .sep { border-top: 0.5px solid var(--border); margin: 1rem 0; padding-top: 1rem; }
+  .row { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- ADMIN -->
+<div id="s-admin" class="screen active">
+  <div class="topbar">
+    <i class="ti ti-shield-lock" style="font-size:22px;color:var(--blue)"></i>
+    <div><div class="topbar h1" style="font-size:17px;font-weight:600">ICT Escape Room</div><div class="sub">Spelleider — Lonka</div></div>
+  </div>
+  <div style="padding:1rem">
+    <div class="tab-bar">
+      <div class="tab on" onclick="aTab('op',this)">Opdrachten</div>
+      <div class="tab" onclick="aTab('tm',this)">Teams</div>
+      <div class="tab" onclick="aTab('st',this)">Instellingen</div>
+    </div>
+    <div id="at-op">
+      <div id="op-list"></div>
+      <button class="btn" onclick="addOp()"><i class="ti ti-plus"></i> Opdracht toevoegen</button>
+      <button class="btn btn-primary" onclick="doStart()"><i class="ti ti-player-play"></i> Spel starten</button>
+    </div>
+    <div id="at-tm" style="display:none">
+      <div id="tm-list"></div>
+      <button class="btn" onclick="addTm()"><i class="ti ti-plus"></i> Team toevoegen</button>
+    </div>
+    <div id="at-st" style="display:none">
+      <div class="card">
+        <h3>Codewoord (automatisch)</h3>
+        <div class="info-box"><i class="ti ti-info-circle"></i> 6 opdrachten = REBOOT &nbsp;·&nbsp; 7 = OFFLINE &nbsp;·&nbsp; 8 = FIREWALL</div>
+        <div id="cw-prev" style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:.75rem 0"></div>
+        <div id="cw-lbl" class="meta" style="text-align:center"></div>
+      </div>
+      <div class="card">
+        <h3>Instellingen</h3>
+        <label>Speelduur (minuten)</label>
+        <input type="number" id="c-dur" value="90" min="10" max="180">
+        <label>Verhaal intro</label>
+        <textarea id="c-intro">Alarm! Ons ICT-netwerk ligt volledig plat. Een mysterieuze hacker heeft de digitale kluis vergrendeld. Alleen jullie team kan het netwerk redden. Los alle opdrachten op, verzamel de codeletters en kraak de eindcode. Veel succes!</textarea>
+      </div>
+      <div class="card">
+        <h3>Spelleider-code</h3>
+        <p class="meta" style="margin-bottom:6px">Nodig om het beheer te openen vanuit de teamkeuze</p>
+        <input type="text" id="c-acode" value="LONKA" maxlength="10" style="font-family:monospace;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="s-login" class="screen">
+  <div class="login-hero">
+    <i class="ti ti-shield-lock icon"></i>
+    <h1>ICT Escape Room</h1>
+    <p class="meta" id="lg-sub">Selecteer jouw team</p>
+  </div>
+  <div style="padding:0 1rem">
+    <div id="lg-teams"></div>
+    <div class="sep">
+      <div class="row">
+        <button class="btn btn-sm" style="flex:1" onclick="goBord()"><i class="ti ti-chart-bar"></i> Scorebord</button>
+        <button class="btn btn-sm" style="flex:1" onclick="goAlog()"><i class="ti ti-settings"></i> Spelleider</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div id="s-intro" class="screen">
+  <div style="padding:.5rem 0">
+    <span class="badge bw"><i class="ti ti-alert-triangle" style="font-size:11px"></i> Noodmelding</span>
+    <h2 id="in-name" style="margin:.5rem 0 .875rem"></h2>
+    <div class="card" id="in-story" style="line-height:1.7;font-size:14px"></div>
+    <p class="meta" style="text-align:center;margin:.6rem 0" id="in-timer"></p>
+    <button class="btn btn-primary" onclick="beginGame()"><i class="ti ti-player-play"></i> Start — red het netwerk!</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="s-game" class="screen" style="padding-top:.5rem">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+    <div>
+      <div class="meta" id="g-team"></div>
+      <div class="timer" id="g-timer">--:--</div>
+    </div>
+    <div style="text-align:right">
+      <div class="meta">Enveloppen</div>
+      <div style="font-size:18px;font-weight:600" id="g-env">0/0</div>
+    </div>
+  </div>
+  <div class="pgbar"><div class="pgfill" id="g-pg" style="width:0%"></div></div>
+  <div id="g-ov" style="margin-top:.75rem"></div>
+  <div id="g-op" style="display:none">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:.875rem">
+      <button class="btn-icon" onclick="back()"><i class="ti ti-arrow-left"></i></button>
+      <div>
+        <div class="badge bi" id="op-badge" style="margin-bottom:3px"></div>
+        <h2 id="op-title" style="margin:0;font-size:17px"></h2>
+      </div>
+    </div>
+    <div id="op-qs"></div>
+    <div id="op-fb"></div>
+    <div id="op-win" style="display:none;text-align:center;padding:1rem 0">
+      <span class="badge bs" style="font-size:13px;padding:5px 14px">Opdracht voltooid!</span>
+      <div class="meta" style="margin:.6rem 0">Jouw codeletter:</div>
+      <div style="font-size:64px;font-weight:700;color:var(--blue);line-height:1" id="op-ltr"></div>
+      <button class="btn btn-primary" style="margin-top:1rem" onclick="back()"><i class="ti ti-list"></i> Terug naar overzicht</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINISH -->
+<div id="s-fin" class="screen">
+  <div class="finish-hero">🎉</div>
+  <h2 style="text-align:center;margin-bottom:.4rem" id="fin-title"></h2>
+  <p class="meta" style="text-align:center;margin-bottom:1.25rem" id="fin-sub"></p>
+  <div class="finish-letters" id="fin-lslots"></div>
+  <div class="cw-display" id="fin-cw"></div>
+  <div class="card" style="text-align:center;padding:1.25rem">
+    <p style="font-size:14px;margin-bottom:.75rem">Ga naar de spelleider en scan de QR-code op de digitale kluis!</p>
+    <i class="ti ti-qrcode" style="font-size:52px;color:var(--blue)"></i>
+  </div>
+  <button class="btn" onclick="gs('s-login')"><i class="ti ti-home"></i> Terug naar teamkeuze</button>
+</div>
+
+<!-- SCOREBORD -->
+<div id="s-bord" class="screen">
+  <div class="topbar">
+    <div style="flex:1"><div style="font-size:17px;font-weight:600">Scorebord</div><div class="sub">Live overzicht</div></div>
+    <div class="timer" id="b-timer" style="font-size:18px"></div>
+  </div>
+  <div style="padding:1rem">
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-n" id="b-teams">0</div><div class="stat-l">Teams</div></div>
+      <div class="stat"><div class="stat-n" id="b-done">0</div><div class="stat-l">Opdr. opgelost</div></div>
+      <div class="stat"><div class="stat-n" id="b-klaar">0</div><div class="stat-l">Teams klaar</div></div>
+      <div class="stat"><div class="stat-n" id="b-lead">—</div><div class="stat-l">Aan de leiding</div></div>
+    </div>
+    <div id="b-list"></div>
+    <div class="sep row">
+      <button class="btn btn-sm" style="flex:1" onclick="gs('s-login')"><i class="ti ti-arrow-left"></i> Terug</button>
+      <button class="btn btn-sm" style="flex:1" onclick="goAlog()"><i class="ti ti-settings"></i> Beheer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="s-alog" class="screen">
+  <h2 style="margin-bottom:.875rem">Spelleider toegang</h2>
+  <div class="card">
+    <label>Spelleider-code</label>
+    <input type="password" id="al-in" placeholder="Code invoeren" onkeydown="if(event.key==='Enter')chkAdmin()">
+    <div id="al-err" style="color:var(--red);font-size:12px;display:none;margin-bottom:6px">Ongeldige code — probeer opnieuw</div>
+    <button class="btn btn-primary" onclick="chkAdmin()">Inloggen</button>
+    <button class="btn" onclick="gs('s-login')">Annuleren</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="s-modal" class="modal-wrap">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.875rem">
+      <h3 id="m-title">Opdracht bewerken</h3>
+      <button class="btn-icon" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="m-body" style="max-height:70vh;overflow-y:auto"></div>
+    <button class="btn btn-primary" style="margin-top:.5rem" onclick="closeModal();renderOpList()"><i class="ti ti-check"></i> Klaar</button>
+  </div>
+</div>
+
+<script>
+const CW = {6:'REBOOT', 7:'OFFLINE', 8:'FIREWALL'};
+function getCW() {
+  const n = G.ops.length;
+  return CW[n] || (n < 6 ? 'REBOOT'.slice(0,n) : 'FIREWALL'.slice(0,n));
+}
+
+const SORT7 = {
+  t:'sort',
+  q:'Een collega stuurt jullie deze berichten. Beslis voor elk: stuur je hen naar de DIGIBOT of maak je een TICKET aan?',
+  items:[
+    'Mijn digibord reageert niet, wat kan ik doen?',
+    'Hoe kan ik een Teams-vergadering plannen voor mijn klas?',
+    'Ik kan niet meer inloggen op Bingel, wat nu?',
+    'Hoe deel ik een bestand met mijn leerlingen via OneDrive?',
+    'Mijn laptop start niet meer op (herstarten hielp niet)',
+    'Kan ik extra apps laten installeren op de iPads?'
+  ],
+  tickets:[4,5]
+};
+
+let G = {
+  ops:[
+    {id:1, title:'De Schaal van M', qs:[
+      {t:'mc', q:'Hoe heet de term voor beleefd en vriendelijk gedrag op het internet?', cs:['Netiquette','Cybercode','Webgedrag','Internetgedrag'], c:0},
+      {t:'mc', q:'Welk leerlijndoel hoort bij online respectvol omgaan met anderen?', cs:['DIG 3 B.15 fase 4','DIG 2 A.7 fase 2','DIG 4 C.3 fase 1','DIG 1 B.2 fase 3'], c:0},
+      {t:'text', q:'Hoe heet het gratis pakket van De Schaal van M over kritisch denken en nepnieuws?', ans:'kritikat'}
+    ]},
+    {id:2, title:'Digicomp-pagina', qs:[
+      {t:'mc', q:'Waarvoor gebruik je de Digibot het best?', cs:['Snelle vragen zoals "Hoe werkt OneDrive?"','Hardware defecten melden','Verlof aanvragen','Apps laten installeren'], c:0},
+      {t:'text', q:'Hoe herken je de overkoepelende ICT-pagina van LONKA?', ans:'bloem'},
+      {t:'mc', q:'Je wachtwoord is verlopen. Wat doe je?', cs:['Digibot raadplegen','Direct ticket aanmaken','E-mail naar directie','Niets doen'], c:0}
+    ]},
+    {id:3, title:'Gynzy', qs:[
+      {t:'mc', q:'Hoe log je in op Gynzy op school?', cs:['Doorgaan met Microsoft','Doorgaan met Google','Persoonlijk account','Gastmodus'], c:0},
+      {t:'do', q:'Maak samen een welkomstpagina voor jouw klas via de oranje knop "Start Gynzy" op gynzy.com.', check:'Welkomstpagina zichtbaar in Gynzy'},
+      {t:'do', q:'Koppel je Microsoft-account via "Log in" → "Doorgaan met Microsoft". Maak dan een eigen lesmap aan met een les erin.', check:'Lesmap + les aangemaakt en getoond'}
+    ]},
+    {id:4, title:'Teams Klassen', qs:[
+      {t:'do', q:'Maak in de OEFENKLAS een opdracht aan via het tabblad Opdrachten, voeg Reflect toe en wijs de opdracht toe aan elk teamlid. Lever ook in als leerling.', check:'Opdracht aangemaakt, Reflect toegevoegd, ingeleverd als leerling'},
+      {t:'do', q:'Plan een nieuwe opdracht voor een later tijdstip en wijs die toe aan iemand uit de denktank.', check:'Geplande opdracht zichtbaar en toegewezen'},
+      {t:'mc', q:'Hoe wijs je een opdracht toe aan leerlingen in Teams?', cs:['Via het tabblad Opdrachten','Via een chatbericht','Via de agenda','Via een kanaalpost'], c:0}
+    ]},
+    {id:5, title:'Kleuters & iPads', qs:[
+      {t:'text', q:'Welke regel geldt voor apps kiezen voor kleuters op de iPad?', ans:'goedgekeurde lijst'},
+      {t:'mc', q:'Welk ICT-doel past bij een rekenspelletje op de iPad voor kleuters?', cs:['Logisch denken oefenen','Programmeren leren','Bestanden beheren','Zoekopdrachten uitvoeren'], c:0},
+      {t:'mc', q:'Voor welk leergebied is een getallenspeelletje versterkend?', cs:['Wiskunde / logisch denken','Wereldoriëntatie','Lichamelijke opvoeding','Muzische opvoeding'], c:0}
+    ]},
+    {id:6, title:'Digikompas', qs:[
+      {t:'mc', q:'Wat meet het Digikompas?', cs:['Digitale competenties van leerkrachten','Internetsnelheid van de school','App-gebruik door leerlingen','Leskwaliteit'], c:0},
+      {t:'text', q:'Op welk Europees kader is het Digikompas gebaseerd?', ans:'digcomp'},
+      {t:'do', q:'Doorloop met je team de zelfevaluatie voor minstens één domein op het Digikompas. Bespreek samen: welk domein verdient extra aandacht bij jullie team?', check:'Zelfevaluatie gedaan + reflectie besproken'}
+    ]},
+    {id:7, title:'Technische uitdaging', qs:[
+      {t:'mc', q:'Welke sneltoets gebruik je om je scherm te spiegelen naar de beamer?', cs:['Windows + P','Ctrl + Alt + F4','Windows + D','Alt + Tab'], c:0},
+      {t:'mc', q:'Je laptop start niet op na één herstart. Wat doe je?', cs:['Ticket indienen via Digicomp','Meteen naar de directeur','Wachten tot morgen','Nieuwe laptop bestellen'], c:0},
+      SORT7
+    ]}
+  ],
+  teams: [1,2,3,4,5,6].map((n,i)=>({
+    id:n, name:'Team '+n,
+    color:['#185FA5','#3B6D11','#854F0B','#993556','#534AB7','#0F6E56'][i],
+    prog:[], fin:false, finT:null
+  })),
+  dur:90, acode:'LONKA', intro:'', started:false, t0:null, iv:null, biv:null, cur:null
+};
+
+function gs(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function aTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['op','tm','st'].forEach(t=>{
+    const d=document.getElementById('at-'+t);
+    if(d) d.style.display=t===tab?'block':'none';
+  });
+  if(tab==='op') renderOpList();
+  if(tab==='tm') renderTmList();
+  if(tab==='st') renderCwPrev();
+}
+
+function renderCwPrev() {
+  const cw=getCW(), p=document.getElementById('cw-prev'), l=document.getElementById('cw-lbl');
+  if(!p) return;
+  p.innerHTML=cw.split('').map(c=>`<div class="cw-letter">${c}</div>`).join('');
+  l.textContent=`${G.ops.length} opdrachten → ${cw}`;
+}
+
+function renderOpList() {
+  const cw=getCW();
+  document.getElementById('op-list').innerHTML=G.ops.map((o,i)=>`
+    <div class="card" style="padding:.7rem">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.4rem">
+        <div style="width:26px;height:26px;border-radius:50%;background:#B5D4F4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#042C53;flex-shrink:0">${i+1}</div>
+        <input value="${o.title}" onchange="G.ops[${i}].title=this.value" style="flex:1;font-size:13px;font-weight:600">
+        <div style="font-family:monospace;font-size:20px;font-weight:700;color:var(--blue);flex-shrink:0">${cw[i]||'?'}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="meta">${o.qs.length} vragen</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" onclick="editOp(${i})"><i class="ti ti-edit"></i></button>
+          <button class="btn btn-sm" onclick="delOp(${i})"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+    </div>`).join('')
+  +`<div class="info-box" style="margin-bottom:.5rem"><i class="ti ti-key"></i> Huidig codewoord: <strong>${cw}</strong></div>`;
+}
+
+function delOp(i) {
+  if(!confirm('Opdracht verwijderen?')) return;
+  G.ops.splice(i,1); renderOpList();
+}
+function addOp() {
+  G.ops.push({id:Date.now(), title:'Nieuwe opdracht', qs:[{t:'mc',q:'Vraag?',cs:['A','B','C','D'],c:0}]});
+  renderOpList();
+}
+
+function renderTmList() {
+  document.getElementById('tm-list').innerHTML=G.teams.map((t,i)=>`
+    <div class="card" style="padding:.7rem">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:10px;height:10px;border-radius:50%;background:${t.color};flex-shrink:0"></div>
+        <input value="${t.name}" onchange="G.teams[${i}].name=this.value" style="flex:1;font-size:13px">
+        <button class="btn btn-sm" onclick="G.teams.splice(${i},1);renderTmList()"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+function addTm() {
+  const cols=['#185FA5','#3B6D11','#854F0B','#993556','#534AB7','#0F6E56','#BA7517','#D4537E'];
+  G.teams.push({id:Date.now(), name:'Team '+(G.teams.length+1), color:cols[G.teams.length%cols.length], prog:[], fin:false, finT:null});
+  renderTmList();
+}
+
+function editOp(idx) {
+  const o=G.ops[idx];
+  document.getElementById('m-title').textContent=`Opdracht ${idx+1}: ${o.title}`;
+  document.getElementById('m-body').innerHTML=renderMQs(idx);
+  document.getElementById('s-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('s-modal').classList.remove('open');
+}
+function renderMQs(idx) {
+  const o=G.ops[idx];
+  return o.qs.map((q,qi)=>`
+    <div class="card" style="padding:.7rem;margin-bottom:.6rem">
+      <div style="display:flex;justify-content:space-between;margin-bottom:.4rem">
+        <span class="badge bi">Vraag ${qi+1}</span>
+        <button class="btn btn-sm" onclick="delQ(${idx},${qi})"><i class="ti ti-trash"></i></button>
+      </div>
+      <label>Type</label>
+      <select onchange="G.ops[${idx}].qs[${qi}].t=this.value;document.getElementById('m-body').innerHTML=renderMQs(${idx})">
+        <option value="mc" ${q.t==='mc'?'selected':''}>Multiple choice</option>
+        <option value="text" ${q.t==='text'?'selected':''}>Open antwoord (trefwoord)</option>
+        <option value="do" ${q.t==='do'?'selected':''}>Doe-opdracht (spelleider bevestigt)</option>
+        <option value="sort" ${q.t==='sort'?'selected':''}>Ticket of Digibot?</option>
+      </select>
+      <label>Vraag / instructie</label>
+      <textarea onchange="G.ops[${idx}].qs[${qi}].q=this.value">${q.q}</textarea>
+      ${q.t==='mc'?`<label>Antwoorden (eerste = correct)</label>${(q.cs||['','','','']).map((c,ci)=>`<input value="${c}" placeholder="Antwoord ${ci+1}" onchange="G.ops[${idx}].qs[${qi}].cs=G.ops[${idx}].qs[${qi}].cs||['','','',''];G.ops[${idx}].qs[${qi}].cs[${ci}]=this.value">`).join('')}`
+      :q.t==='text'?`<label>Correct trefwoord (kleinletters)</label><input value="${q.ans||''}" placeholder="bv. netiquette" onchange="G.ops[${idx}].qs[${qi}].ans=this.value.toLowerCase()">`
+      :q.t==='do'?`<label>Wat controleer je als spelleider?</label><input value="${q.check||''}" onchange="G.ops[${idx}].qs[${qi}].check=this.value">`
+      :`<label>Situaties (één per regel)</label><textarea onchange="G.ops[${idx}].qs[${qi}].items=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${(q.items||[]).join('\n')}</textarea><label>Welke zijn TICKET? (regelnrs, start bij 1, kommagescheiden)</label><input value="${(q.tickets||[]).map(x=>x+1).join(',')}" placeholder="bv. 5,6" onchange="G.ops[${idx}].qs[${qi}].tickets=this.value.split(',').map(x=>parseInt(x.trim())-1).filter(x=>!isNaN(x))">`}
+    </div>`).join('')
+  +`<button class="btn" onclick="addQ(${idx})"><i class="ti ti-plus"></i> Vraag toevoegen</button>`;
+}
+function addQ(idx) {
+  G.ops[idx].qs.push({t:'mc',q:'Nieuwe vraag?',cs:['A','B','C','D'],c:0});
+  document.getElementById('m-body').innerHTML=renderMQs(idx);
+}
+function delQ(idx,qi) {
+  G.ops[idx].qs.splice(qi,1);
+  document.getElementById('m-body').innerHTML=renderMQs(idx);
+}
+
+function doStart() {
+  G.dur=parseInt(document.getElementById('c-dur').value)||90;
+  G.intro=document.getElementById('c-intro').value;
+  G.acode=document.getElementById('c-acode').value||'LONKA';
+  G.teams.forEach(t=>{t.prog=[];t.fin=false;t.finT=null;});
+  G.started=true; G.t0=Date.now();
+  showLogin();
+}
+
+function showLogin() {
+  document.getElementById('lg-sub').textContent=G.started?'Selecteer jouw team':'Spel nog niet gestart — wacht op de spelleider';
+  document.getElementById('lg-teams').innerHTML=G.teams.map(t=>`
+    <button class="team-btn" onclick="pickTeam(${t.id})">
+      <div class="team-dot" style="background:${t.color}"></div>
+      <span style="flex:1">${t.name}</span>
+      ${t.fin?'<span class="badge bs">Klaar</span>':t.prog.length>0?`<span class="badge bi">${t.prog.length}/${G.ops.length}</span>`:''}
+    </button>`).join('');
+  gs('s-login');
+}
+
+function pickTeam(id) {
+  if(!G.started){alert('Wacht op de spelleider om het spel te starten.');return;}
+  G.cur=G.teams.find(t=>t.id===id);
+  if(G.cur.fin){showFin();return;}
+  document.getElementById('in-name').textContent=G.cur.name;
+  document.getElementById('in-story').textContent=G.intro;
+  const rem=getRemMs();
+  document.getElementById('in-timer').textContent=`Resterende tijd: ${Math.floor(rem/60000)} minuten`;
+  gs('s-intro');
+}
+
+function getRemMs() {
+  return G.t0 ? Math.max(0, G.dur*60000-(Date.now()-G.t0)) : G.dur*60000;
+}
+
+function beginGame() {
+  gs('s-game');
+  renderGame();
+  startTimer();
+}
+
+function startTimer() {
+  if(G.iv) clearInterval(G.iv);
+  G.iv=setInterval(()=>{
+    const r=getRemMs(), m=Math.floor(r/60000), s=Math.floor((r%60000)/1000);
+    const str=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    ['g-timer','b-timer'].forEach(id=>{
+      const e=document.getElementById(id);
+      if(e){e.textContent=str;e.classList.toggle('urg',r<300000);}
+    });
+    if(r<=0){clearInterval(G.iv);alert('Tijd is om! Het netwerk kon helaas niet gered worden...');}
+  },1000);
+}
+
+function renderGame() {
+  const t=G.cur, cw=getCW();
+  document.getElementById('g-team').textContent=t.name;
+  document.getElementById('g-env').textContent=`${t.prog.length}/${G.ops.length}`;
+  document.getElementById('g-pg').style.width=Math.round(t.prog.length/G.ops.length*100)+'%';
+  document.getElementById('g-ov').innerHTML=G.ops.map((o,i)=>{
+    const done=t.prog.includes(o.id);
+    return `<div class="od ${done?'done':''}" onclick="${done?'void 0':'openOp('+o.id+')'}">
+      <div class="odn ${done?'done':''}">${done?'<i class="ti ti-check"></i>':i+1}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">${o.title}</div>
+        <div class="meta">${done?'Letter '+cw[i]+' vrijgespeeld':'Nog te doen · '+o.qs.length+' vragen'}</div>
+      </div>
+      <i class="ti ${done?'ti-lock-open':'ti-chevron-right'}" style="color:var(--text2);font-size:16px"></i>
+    </div>`;
+  }).join('');
+  document.getElementById('g-op').style.display='none';
+  document.getElementById('g-ov').style.display='block';
+}
+
+function openOp(id) {
+  const t=G.cur; if(t.prog.includes(id)) return;
+  const o=G.ops.find(x=>x.id===id), idx=G.ops.indexOf(o);
+  document.getElementById('op-badge').textContent=`Opdracht ${idx+1}`;
+  document.getElementById('op-title').textContent=o.title;
+  document.getElementById('op-fb').innerHTML='';
+  document.getElementById('op-win').style.display='none';
+  document.getElementById('op-qs').innerHTML=o.qs.map((q,qi)=>renderQ(q,qi,idx)).join('')
+    +`<button class="btn btn-primary" style="margin-top:.875rem" id="chk-btn" onclick="checkOp(${id})"><i class="ti ti-send"></i> Controleren</button>`;
+  document.getElementById('g-ov').style.display='none';
+  document.getElementById('g-op').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function renderQ(q,qi,oi) {
+  const id=`q${oi}_${qi}`;
+  if(q.t==='mc') return `<div class="card" style="padding:.7rem;margin-bottom:.5rem">
+    <div class="card-inner">${qi+1}. ${q.q}</div>
+    <div class="choice-grid" id="${id}">${(q.cs||[]).map((c,ci)=>`<button class="cb" data-ci="${ci}" onclick="pickC(this,'${id}')">${c}</button>`).join('')}</div></div>`;
+  if(q.t==='text') return `<div class="card" style="padding:.7rem;margin-bottom:.5rem">
+    <div class="card-inner">${qi+1}. ${q.q}</div>
+    <input id="${id}" type="text" placeholder="Jouw antwoord..."></div>`;
+  if(q.t==='do') return `<div class="card" style="padding:.7rem;margin-bottom:.5rem">
+    <div class="card-inner">${qi+1}. ${q.q}</div>
+    <div class="do-box"><i class="ti ti-user-check" style="font-size:13px"></i> Doe-opdracht — ga naar de spelleider als jullie klaar zijn.<br><strong>Spelleider controleert:</strong> ${q.check||'—'}</div>
+    <label style="display:flex;align-items:center;gap:9px;margin-top:.5rem;cursor:pointer;font-size:13px;font-weight:500">
+      <input type="checkbox" id="${id}" style="width:18px;height:18px;margin:0;cursor:pointer"> Spelleider heeft dit bevestigd ✓</label></div>`;
+  if(q.t==='sort') return `<div class="card" style="padding:.7rem;margin-bottom:.5rem">
+    <div class="card-inner">${qi+1}. ${q.q}</div>
+    <div style="display:flex;gap:10px;margin:.5rem 0;font-size:12px;flex-wrap:wrap">
+      <span><span class="slbl sl1">TICKET</span> = ICT-ingreep nodig</span>
+      <span><span class="slbl sl2">DIGIBOT</span> = zelf op te lossen</span>
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:.5rem">Tik 1x = TICKET &nbsp;·&nbsp; 2x = DIGIBOT &nbsp;·&nbsp; 3x = reset</div>
+    <div id="${id}">${(q.items||[]).map((item,ii)=>`
+      <div class="sit" data-s="0" data-ii="${ii}" onclick="cycleSit(this)">
+        <span style="line-height:1.4">${item}</span>
+        <span class="slbl sl0">?</span>
+      </div>`).join('')}
+    </div></div>`;
+  return '';
+}
+
+function pickC(btn,gid) {
+  document.querySelectorAll('#'+gid+' .cb').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function cycleSit(el) {
+  const s=(parseInt(el.dataset.s||0)+1)%3; el.dataset.s=s;
+  const l=el.querySelector('.slbl'); l.className='slbl';
+  if(s===0){l.classList.add('sl0');l.textContent='?';}
+  else if(s===1){l.classList.add('sl1');l.textContent='TICKET';}
+  else{l.classList.add('sl2');l.textContent='DIGIBOT';}
+}
+
+function checkOp(oid) {
+  const o=G.ops.find(x=>x.id===oid), idx=G.ops.indexOf(o);
+  let errs=[];
+  o.qs.forEach((q,qi)=>{
+    const id=`q${idx}_${qi}`;
+    if(q.t==='mc'){
+      const sel=document.querySelector(`#${id} .cb.sel`);
+      if(!sel){errs.push(`Vraag ${qi+1}: selecteer een antwoord`);return;}
+      if(parseInt(sel.dataset.ci)!==q.c){
+        sel.classList.add('err'); sel.classList.remove('sel');
+        const btns=document.querySelectorAll(`#${id} .cb`);
+        if(btns[q.c]) btns[q.c].classList.add('show');
+        errs.push(`Vraag ${qi+1}: fout — het juiste antwoord is aangeduid`);
+      } else {sel.classList.add('ok'); sel.classList.remove('sel');}
+    } else if(q.t==='text'){
+      const inp=document.getElementById(id);
+      if(!inp||!inp.value.trim()){errs.push(`Vraag ${qi+1}: vul een antwoord in`);return;}
+      const v=inp.value.toLowerCase().trim(), a=(q.ans||'').toLowerCase();
+      if(!v.includes(a)&&!a.includes(v)){errs.push(`Vraag ${qi+1}: controleer je antwoord`);inp.style.borderColor='var(--red)';}
+      else inp.style.borderColor='var(--green)';
+    } else if(q.t==='do'){
+      const cb=document.getElementById(id);
+      if(!cb||!cb.checked) errs.push(`Vraag ${qi+1}: laat de spelleider eerst bevestigen`);
+    } else if(q.t==='sort'){
+      document.querySelectorAll(`#${id} .sit`).forEach(el=>{
+        const ii=parseInt(el.dataset.ii), s=parseInt(el.dataset.s||0);
+        const tk=(q.tickets||[]).includes(ii);
+        if(s===0) errs.push(`Vraag ${qi+1}: "${(q.items||[])[ii]}" nog niet ingedeeld`);
+        else if(tk&&s!==1) errs.push(`Vraag ${qi+1}: "${(q.items||[])[ii]}" → dit vereist een ticket`);
+        else if(!tk&&s!==2) errs.push(`Vraag ${qi+1}: "${(q.items||[])[ii]}" → de Digibot kan hier helpen`);
+      });
+    }
+  });
+  const fb=document.getElementById('op-fb');
+  if(errs.length===0){
+    const ltr=getCW()[idx]||'?';
+    G.cur.prog.push(oid);
+    fb.innerHTML=`<div class="fb fbok"><i class="ti ti-circle-check"></i> Alle antwoorden correct!</div>`;
+    document.getElementById('op-win').style.display='block';
+    document.getElementById('op-ltr').textContent=ltr;
+    const b=document.getElementById('chk-btn'); if(b) b.style.display='none';
+    renderGame();
+    if(G.cur.prog.length===G.ops.length){
+      G.cur.fin=true; G.cur.finT=Date.now()-G.t0;
+      setTimeout(showFin,2200);
+    }
+  } else {
+    fb.innerHTML=`<div class="fb fberr"><i class="ti ti-alert-circle"></i> <strong>Nog niet helemaal goed:</strong><ul style="margin:.4rem 0 0 1.25rem">${errs.map(e=>`<li style="margin-bottom:3px;font-size:13px">${e}</li>`).join('')}</ul></div>`;
+    fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+function back() {
+  document.getElementById('g-op').style.display='none';
+  document.getElementById('g-ov').style.display='block';
+  renderGame();
+  window.scrollTo(0,0);
+}
+
+function showFin() {
+  const t=G.cur, cw=getCW();
+  document.getElementById('fin-title').textContent=t.name+' heeft het netwerk gered!';
+  document.getElementById('fin-sub').textContent=t.finT?`Opgelost in ${Math.floor(t.finT/60000)} minuten`:'Goed gedaan!';
+  document.getElementById('fin-lslots').innerHTML=G.ops.map((o,i)=>`
+    <div class="lslot ${t.prog.includes(o.id)?'on':''}">${t.prog.includes(o.id)?cw[i]||'?':'_'}</div>`).join('');
+  document.getElementById('fin-cw').textContent=cw.split('').map((l,i)=>t.prog.includes(G.ops[i]?.id)?l:'_').join(' ');
+  gs('s-fin');
+}
+
+function goBord() {
+  renderBord(); gs('s-bord'); startTimer();
+  clearInterval(G.biv);
+  G.biv=setInterval(renderBord,4000);
+}
+function renderBord() {
+  const tot=G.teams.reduce((s,t)=>s+t.prog.length,0);
+  const klaar=G.teams.filter(t=>t.fin).length;
+  const lead=[...G.teams].sort((a,b)=>b.prog.length-a.prog.length)[0];
+  document.getElementById('b-teams').textContent=G.teams.length;
+  document.getElementById('b-done').textContent=tot;
+  document.getElementById('b-klaar').textContent=klaar;
+  document.getElementById('b-lead').textContent=lead&&lead.prog.length>0?lead.name:'—';
+  const sorted=[...G.teams].sort((a,b)=>b.prog.length-a.prog.length||(a.finT||Infinity)-(b.finT||Infinity));
+  document.getElementById('b-list').innerHTML=sorted.map((t,r)=>`
+    <div class="trow">
+      <div style="display:flex;align-items:center;gap:8px">
+        ${r===0&&t.prog.length>0?'<i class="ti ti-trophy" style="color:var(--amber);font-size:15px"></i>':'<span style="width:15px"></span>'}
+        <div class="team-dot" style="background:${t.color}"></div>
+        <span style="font-weight:600;font-size:13px">${t.name}</span>
+        ${t.fin?'<span class="badge bs" style="font-size:10px">Klaar!</span>':''}
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="meta">${t.prog.length}/${G.ops.length}</span>
+        <div style="display:flex;gap:2px">${G.ops.map(o=>`<div class="dot ${t.prog.includes(o.id)?'on':''}"></div>`).join('')}</div>
+      </div>
+    </div>`).join('');
+}
+
+function goAlog() {
+  document.getElementById('al-in').value='';
+  document.getElementById('al-err').style.display='none';
+  gs('s-alog');
+}
+function chkAdmin() {
+  if(document.getElementById('al-in').value.toUpperCase()===G.acode.toUpperCase()){
+    renderOpList(); gs('s-admin');
+  } else {
+    document.getElementById('al-err').style.display='block';
+  }
+}
+
+renderOpList();
+</script>
+</body>
+</html>
