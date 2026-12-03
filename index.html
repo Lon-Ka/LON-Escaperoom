@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
   :root {
-    --blue:   #185FA5;
-    --blue-d: #0C447C;
-    --blue-l: #E6F1FB;
-    --blue-t: #B5D4F4;
+    --blue:   #1F4E79;
+    --blue-d: #12365A;
+    --blue-l: #E8EEF7;
+    --blue-t: #C3D4EC;
     --green:  #3B6D11;
     --green-l:#EAF3DE;
     --green-t:#C0DD97;
@@ -64,7 +64,7 @@
   .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: var(--r-md); border: 0.5px solid var(--border); background: var(--bg2); color: var(--text); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0; }
 
   input, select, textarea { width: 100%; padding: 9px 11px; border: 0.5px solid var(--border2); border-radius: var(--r-md); font-family: inherit; font-size: 14px; background: var(--bg); color: var(--text); margin-bottom: 8px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,95,165,.12); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,78,121,.12); }
   textarea { min-height: 72px; resize: vertical; }
   label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 3px; margin-top: 8px; }
 
@@ -376,7 +376,7 @@ let G = {
   ],
   teams: [1,2,3,4,5,6].map((n,i)=>({
     id:n, name:'Team '+n,
-    color:['#185FA5','#3B6D11','#854F0B','#993556','#534AB7','#0F6E56'][i],
+    color:['#1F4E79','#3B6D11','#854F0B','#993556','#534AB7','#0F6E56'][i],
     prog:[], fin:false, finT:null
   })),
   dur:90, acode:'LONKA', intro:'', started:false, t0:null, iv:null, biv:null, cur:null
@@ -412,7 +412,7 @@ function renderOpList() {
   document.getElementById('op-list').innerHTML=G.ops.map((o,i)=>`
     <div class="card" style="padding:.7rem">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:.4rem">
-        <div style="width:26px;height:26px;border-radius:50%;background:#B5D4F4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#042C53;flex-shrink:0">${i+1}</div>
+        <div style="width:26px;height:26px;border-radius:50%;background:#C3D4EC;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#042C53;flex-shrink:0">${i+1}</div>
         <input value="${o.title}" onchange="G.ops[${i}].title=this.value" style="flex:1;font-size:13px;font-weight:600">
         <div style="font-family:monospace;font-size:20px;font-weight:700;color:var(--blue);flex-shrink:0">${cw[i]||'?'}</div>
       </div>
@@ -447,7 +447,7 @@ function renderTmList() {
     </div>`).join('');
 }
 function addTm() {
-  const cols=['#185FA5','#3B6D11','#854F0B','#993556','#534AB7','#0F6E56','#BA7517','#D4537E'];
+  const cols=['#1F4E79','#3B6D11','#854F0B','#993556','#534AB7','#0F6E56','#BA7517','#D4537E'];
   G.teams.push({id:Date.now(), name:'Team '+(G.teams.length+1), color:cols[G.teams.length%cols.length], prog:[], fin:false, finT:null});
   renderTmList();
 }
